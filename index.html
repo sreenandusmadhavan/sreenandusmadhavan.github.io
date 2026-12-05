@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8c9ce8">
+<title>Sreenandu | Digital World</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;overflow-x:hidden;background:#657fc5;color:#20213a;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:28px}
+#game-scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#battle-scene{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(29,34,81,.08),rgba(31,28,65,.18))}
+.card{position:relative;z-index:1;width:min(100%,680px);padding:clamp(28px,6vw,58px);border:2px solid rgba(255,255,255,.8);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(237,239,255,.86));box-shadow:0 22px 80px rgba(27,27,67,.3),inset 0 1px 0 #fff;text-align:center;backdrop-filter:blur(9px);animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+.card:before,.card:after{content:"";position:absolute;width:24px;height:24px;border-color:#8277d9;border-style:solid;opacity:.9}
+.card:before{top:13px;left:13px;border-width:2px 0 0 2px;border-radius:5px 0 0}
+.card:after{right:13px;bottom:13px;border-width:0 2px 2px 0;border-radius:0 0 5px}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+.terminal{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #c5c0f4;border-radius:999px;color:#5750a2;font:700 11px/1.2 ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase;background:#eeedff}
+.dot{width:8px;height:8px;border-radius:50%;background:#f19b4d;box-shadow:0 0 10px #f19b4d;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:.35;box-shadow:0 0 2px #f19b4d}}
+h1{margin:25px 0 8px;font-size:clamp(42px,10vw,76px);line-height:1;letter-spacing:-4px;color:#272747;text-shadow:0 3px 0 rgba(255,255,255,.8)}
+h1 span{color:#7665c9}
+.subtitle{margin:0;color:#6c6b91;font:700 13px ui-monospace,monospace;letter-spacing:2px}
+.rule{height:2px;margin:32px auto;background:linear-gradient(90deg,transparent,#a7a0e9,transparent);max-width:390px}
+.details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left}
+.detail{padding:17px 16px;border:1px solid #d9d8f2;border-radius:15px;background:rgba(255,255,255,.68);transition:transform .25s,border-color .25s,background .25s;box-shadow:0 5px 18px rgba(67,62,130,.06)}
+.detail:hover{transform:translateY(-5px);border-color:#9388e0;background:#fff}
+.label{display:block;margin-bottom:9px;color:#77749e;font:700 10px ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase}
+.value{font-size:16px;font-weight:750;color:#292844;overflow-wrap:anywhere}
+.name{font-size:clamp(14px,2.6vw,18px)}
+.social{display:inline-flex;align-items:center;gap:10px;margin-top:28px;padding:14px 22px;border:1px solid #8376d5;border-radius:12px;color:#fff;text-decoration:none;font-weight:750;letter-spacing:.3px;background:linear-gradient(110deg,#8c7ee0,#655ac0);box-shadow:0 8px 20px rgba(104,91,194,.25);transition:all .25s}
+.social:hover{background:linear-gradient(110deg,#6c5fc5,#5147a9);box-shadow:0 12px 28px rgba(104,91,194,.38);transform:translateY(-3px)}
+.social svg{width:19px;height:19px;fill:currentColor}
+.footer{margin-top:30px;color:#8581a9;font:700 10px ui-monospace,monospace;letter-spacing:2px}
+.cursor{display:inline-block;width:8px;height:15px;margin-left:4px;vertical-align:-2px;background:#8c7ee0;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(max-width:520px){body{padding:16px}.card{padding:34px 20px}.details{grid-template-columns:1fr;gap:9px}.detail{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px}.label{margin:0}.value{text-align:right}.rule{margin:25px auto}h1{letter-spacing:-2px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="game-scene" aria-hidden="true"></canvas>
+<main class="card">
+  <div class="terminal"><i class="dot"></i> ADVENTURE MODE // PLAYER PROFILE</div>
+  <h1>SREEN<span>ANDU</span></h1>
+  <p class="subtitle">WELCOME TO MY DIGITAL WORLD<span class="cursor"></span></p>
+  <div class="rule"></div>
+  <section class="details" aria-label="Personal details">
+    <div class="detail"><span class="label">Name</span><span class="value name">Sreenandu S Madhavan</span></div>
+    <div class="detail"><span class="label">Location</span><span class="value">Kasargod</span></div>
+    <div class="detail"><span class="label">Age</span><span class="value">20</span></div>
+  </section>
+  <a class="social" href="https://www.instagram.com/itsme_sreenandu?gwpx=MTJwbmw2YnhjZDd4dA==" target="_blank" rel="noopener noreferrer" aria-label="Visit Sreenandu on Instagram">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.2-3.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>
+    itsme_sreenandu
+  </a>
+  <div class="footer">LEVEL 20 // KASARGOD // GG</div>
+</main>
+<canvas id="battle-scene" aria-hidden="true"></canvas>
+<script>
+(() => {
+ const bgCanvas=document.getElementById('game-scene'),bgCtx=bgCanvas.getContext('2d');
+ const fgCanvas=document.getElementById('battle-scene'),fgCtx=fgCanvas.getContext('2d');
+ let W=0,H=0,dpr=1,t=0,embers=[],runners=[],sparks=[];
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ const shirtColors=['#f4a261','#e76f51','#2a9d8f','#e9c46a','#8ecae6','#ffafcc','#cdb4db','#90be6d','#f9844a','#4ea8de'];
+ const pantsColors=['#2b2d42','#3d405b','#1d3557','#4a4e69','#22223b'];
+ const skinTones=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'];
+
+ function initRunners(){
+   runners=Array.from({length:28},(_,i)=>({
+     x:rand(-60,W+60),
+     lane:i%3,
+     speed:rand(1.4,3.1)*(Math.random()<.22?-1:1),
+     scale:rand(.62,.95),
+     phase:rand(0,Math.PI*2),
+     shirt:shirtColors[i%shirtColors.length],
+     pants:pantsColors[i%pantsColors.length],
+     skin:skinTones[i%skinTones.length]
+   }));
+ }
+
+ function resize(){
+   dpr=Math.min(devicePixelRatio||1,2);
+   W=innerWidth;H=innerHeight;
+   bgCanvas.width=W*dpr;bgCanvas.height=H*dpr;
+   fgCanvas.width=W*dpr;fgCanvas.height=H*dpr;
+   bgCtx.setTransform(dpr,0,0,dpr,0,0);
+   fgCtx.setTransform(dpr,0,0,dpr,0,0);
+   embers=Array.from({length:45},()=>({x:rand(0,W),y:rand(0,H),s:rand(2,5),v:rand(.25,1),a:rand(0,6)}));
+   initRunners();
+ }
+
+ function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ function poly(ctx,points,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}
+ function cloud(ctx,x,y,s){rect(ctx,x,y,70*s,18*s,'rgba(255,255,255,.36)');rect(ctx,x+15*s,y-13*s,36*s,15*s,'rgba(255,255,255,.42)');rect(ctx,x+52*s,y+7*s,27*s,11*s,'rgba(255,255,255,.28)')}
+
+ // Realistic, sculpted, shaded Dragon facing left toward Iron Man
+ function realisticDragon(ctx,x,y,s,time,isBreathingFire,lunge){
+   ctx.save();
+   ctx.translate(x,y);
+   ctx.scale(s,s);
+
+   const wingBeat=Math.sin(time*4.2);
+   const tailWave=Math.sin(time*3.2);
+   const headPitch=isBreathingFire?0.12:Math.sin(time*2.6)*0.08;
+
+   // Soft atmospheric shadow beneath dragon
+   ctx.fillStyle='rgba(15,12,35,.22)';
+   ctx.beginPath();ctx.ellipse(25,75,85,16,0,0,Math.PI*2);ctx.fill();
+
+   // 1. Far Wing (behind body for 3D depth)
+   ctx.save();
+   ctx.translate(8,-16);
+   ctx.rotate(-0.22+wingBeat*0.42);
+   const farWingGrad=ctx.createLinearGradient(0,0,95,-75);
+   farWingGrad.addColorStop(0,'#2b1218');
+   farWingGrad.addColorStop(.6,'#521a24');
+   farWingGrad.addColorStop(1,'#1c0b10');
+   ctx.fillStyle=farWingGrad;
+   ctx.beginPath();
+   ctx.moveTo(0,0);
+   ctx.quadraticCurveTo(38,-68,98,-78);
+   ctx.quadraticCurveTo(75,-42,88,-16);
+   ctx.quadraticCurveTo(55,-24,48,4);
+   ctx.quadraticCurveTo(24,-10,0,8);
+   ctx.closePath();ctx.fill();
+   ctx.restore();
+
+   // 2. Whipping Segmented Tail with Spikes
+   ctx.save();
+   ctx.translate(42,10);
+   ctx.beginPath();
+   ctx.moveTo(0,-10);
+   ctx.bezierCurveTo(55,-18+tailWave*14,105,28-tailWave*22,155,8+tailWave*28);
+   ctx.lineTo(174,14+tailWave*32); // spade tip
+   ctx.lineTo(152,20+tailWave*28);
+   ctx.bezierCurveTo(100,40-tailWave*22,52,2+tailWave*14,0,12);
+   ctx.closePath();
+   const tailGrad=ctx.createLinearGradient(0,0,165,15);
+   tailGrad.addColorStop(0,'#5c1922');tailGrad.addColorStop(.5,'#380f15');tailGrad.addColorStop(1,'#1e070b');
+   ctx.fillStyle=tailGrad;ctx.fill();
+
+   // Dorsal tail spines
+   ctx.fillStyle='#c9935b';
+   for(let i=1;i<=5;i++){
+     const tx=i*26;
+     const ty=Math.sin(i*0.9)*8+tailWave*(i*4.2)-6;
+     ctx.beginPath();ctx.moveTo(tx-4,ty+4);ctx.lineTo(tx+2,ty-8);ctx.lineTo(tx+7,ty+5);ctx.closePath();ctx.fill();
+   }
+   ctx.restore();
+
+   // 3. Muscular Torso & Armored Belly Plates
+   const bodyGrad=ctx.createLinearGradient(-35,-28,45,32);
+   bodyGrad.addColorStop(0,'#8f242e');
+   bodyGrad.addColorStop(.45,'#57131b');
+   bodyGrad.addColorStop(1,'#26070c');
+   ctx.fillStyle=bodyGrad;
+   ctx.beginPath();
+   ctx.moveTo(-36,-12);
+   ctx.bezierCurveTo(-18,-36,28,-32,52,-4);
+   ctx.bezierCurveTo(58,16,32,34,-12,30);
+   ctx.bezierCurveTo(-36,26,-46,8,-36,-12);
+   ctx.closePath();ctx.fill();
+
+   // Ridged golden-bronze underbelly scales
+   const bellyGrad=ctx.createLinearGradient(-25,8,35,28);
+   bellyGrad.addColorStop(0,'#d49b54');bellyGrad.addColorStop(.6,'#9e6830');bellyGrad.addColorStop(1,'#5e3814');
+   ctx.fillStyle=bellyGrad;
+   ctx.beginPath();
+   ctx.moveTo(-32,12);
+   ctx.quadraticCurveTo(5,33,44,12);
+   ctx.quadraticCurveTo(10,23,-32,12);
+   ctx.fill();
+
+   // Scale texture arcs on flank
+   ctx.strokeStyle='rgba(255,170,130,.16)';
+   ctx.lineWidth=1.2;
+   for(let row=0;row<3;row++){
+     for(let col=0;col<5;col++){
+       ctx.beginPath();
+       ctx.arc(-14+col*11,-8+row*9,5,0.2,Math.PI-0.2);
+       ctx.stroke();
+     }
+   }
+
+   // 4. Hind & Fore Limbs with Razor Claws (lunge forward in combat)
+   // Hind leg
+   ctx.save();ctx.translate(28,16);ctx.rotate(0.25+Math.sin(time*3.5)*0.12);
+   ctx.fillStyle='#4a1017';
+   ctx.beginPath();ctx.roundRect(-8,0,16,22,6);ctx.fill();
+   ctx.fillStyle='#330a0f';
+   ctx.beginPath();ctx.roundRect(-12,18,14,15,4);ctx.fill();
+   // Claws
+   ctx.fillStyle='#ebd5b3';
+   [-13,-8,-3].forEach(cx=>{ctx.beginPath();ctx.moveTo(cx,31);ctx.lineTo(cx-5,37);ctx.lineTo(cx+2,33);ctx.fill()});
+   ctx.restore();
+
+   // Front slashing claw arm reaching toward Iron Man
+   ctx.save();ctx.translate(-24,10);ctx.rotate(0.45-lunge*0.35+Math.sin(time*5)*0.18);
+   ctx.fillStyle='#6e1a23';
+   ctx.beginPath();ctx.roundRect(-7,0,14,20,5);ctx.fill();
+   ctx.fillStyle='#470e15';
+   ctx.beginPath();ctx.roundRect(-15,15,15,12,4);ctx.fill();
+   ctx.fillStyle='#f5e6cc';
+   [-16,-12,-8].forEach(cx=>{ctx.beginPath();ctx.moveTo(cx,22);ctx.lineTo(cx-8,26);ctx.lineTo(cx-1,26);ctx.fill()});
+   ctx.restore();
+
+   // 5. Curved Muscular Neck & Fierce Dragon Head (facing left)
+   ctx.save();
+   ctx.translate(-32,-8);
+   ctx.rotate(headPitch);
+
+   // Neck
+   const neckGrad=ctx.createLinearGradient(-35,-30,10,10);
+   neckGrad.addColorStop(0,'#992632');neckGrad.addColorStop(1,'#4d1017');
+   ctx.fillStyle=neckGrad;
+   ctx.beginPath();
+   ctx.moveTo(6,-14);
+   ctx.quadraticCurveTo(-18,-34,-42,-26);
+   ctx.lineTo(-36,-4);
+   ctx.quadraticCurveTo(-14,-10,2,14);
+   ctx.closePath();ctx.fill();
+
+   // Neck spines
+   ctx.fillStyle='#d9a362';
+   ctx.beginPath();ctx.moveTo(-12,-24);ctx.lineTo(-16,-36);ctx.lineTo(-4,-22);ctx.fill();
+   ctx.beginPath();ctx.moveTo(-26,-27);ctx.lineTo(-32,-38);ctx.lineTo(-20,-26);ctx.fill();
+
+   // Head (translated to neck tip)
+   ctx.translate(-42,-18);
+
+   // Swept-back Horns
+   const hornGrad=ctx.createLinearGradient(0,-5,32,-26);
+   hornGrad.addColorStop(0,'#4a3525');hornGrad.addColorStop(.5,'#c7a477');hornGrad.addColorStop(1,'#fff2dc');
+   ctx.fillStyle=hornGrad;
+   ctx.beginPath();ctx.moveTo(4,-8);ctx.quadraticCurveTo(22,-22,38,-25);ctx.quadraticCurveTo(22,-11,8,-2);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.moveTo(8,-3);ctx.quadraticCurveTo(24,-12,34,-12);ctx.quadraticCurveTo(21,-4,10,1);ctx.closePath();ctx.fill();
+
+   // Upper Skull & Snout
+   const headGrad=ctx.createLinearGradient(-32,-12,12,8);
+   headGrad.addColorStop(0,'#a82835');headGrad.addColorStop(.6,'#6e1620');headGrad.addColorStop(1,'#3b0a10');
+   ctx.fillStyle=headGrad;
+   ctx.beginPath();
+   ctx.moveTo(10,-10);
+   ctx.lineTo(-14,-11);
+   ctx.lineTo(-34,-4);
+   ctx.lineTo(-36,3);
+   ctx.lineTo(-12,4);
+   ctx.lineTo(8,3);
+   ctx.closePath();ctx.fill();
+
+   // Snout horn & nostril ember
+   ctx.fillStyle='#e6cfa8';
+   ctx.beginPath();ctx.moveTo(-31,-4);ctx.lineTo(-36,-11);ctx.lineTo(-26,-5);ctx.fill();
+   ctx.fillStyle='#ff9d3b';
+   ctx.beginPath();ctx.arc(-30,-1,1.5,0,Math.PI*2);ctx.fill();
+
+   // Upper fangs
+   ctx.fillStyle='#fff9eb';
+   ctx.beginPath();
+   ctx.moveTo(-28,3);ctx.lineTo(-26,9);ctx.lineTo(-24,3);
+   ctx.moveTo(-20,3);ctx.lineTo(-18,8);ctx.lineTo(-16,3);
+   ctx.fill();
+
+   // Articulated Lower Jaw (opens wide when breathing fire!)
+   ctx.save();
+   ctx.translate(2,4);
+   ctx.rotate(isBreathingFire?-0.42:-0.08);
+   ctx.fillStyle='#5c121b';
+   ctx.beginPath();
+   ctx.moveTo(4,-2);ctx.lineTo(-32,0);ctx.lineTo(-28,6);ctx.lineTo(4,6);ctx.closePath();ctx.fill();
+   // Lower fangs
+   ctx.fillStyle='#fff9eb';
+   ctx.beginPath();
+   ctx.moveTo(-26,0);ctx.lineTo(-24,-5);ctx.lineTo(-22,0);
+   ctx.moveTo(-17,0);ctx.lineTo(-15,-4);ctx.lineTo(-13,0);
+   ctx.fill();
+   ctx.restore();
+
+   // Glowing Molten Dragon Eye
+   ctx.fillStyle='#ffae00';
+   ctx.shadowColor='#ff5500';ctx.shadowBlur=8;
+   ctx.beginPath();ctx.ellipse(-11,-4,4.2,2.5,-0.15,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#1a0500';
+   ctx.beginPath();ctx.ellipse(-11,-4,1,2.3,0,0,Math.PI*2);ctx.fill();
+   ctx.shadowBlur=0;
+
+   ctx.restore(); // end head & neck
+
+   // 6. Near Foreground Wing (translucent leathery membrane + bony fingers)
+   ctx.save();
+   ctx.translate(-4,-14);
+   ctx.rotate(-0.18-wingBeat*0.58);
+
+   const wingGrad=ctx.createLinearGradient(0,0,115,-85);
+   wingGrad.addColorStop(0,'rgba(145,34,46,.95)');
+   wingGrad.addColorStop(.5,'rgba(186,62,48,.88)');
+   wingGrad.addColorStop(1,'rgba(72,15,24,.94)');
+   ctx.fillStyle=wingGrad;
+   ctx.beginPath();
+   ctx.moveTo(0,0);
+   ctx.quadraticCurveTo(42,-78,118,-92);
+   ctx.quadraticCurveTo(88,-52,106,-18);
+   ctx.quadraticCurveTo(72,-30,68,8);
+   ctx.quadraticCurveTo(38,-14,24,18);
+   ctx.quadraticCurveTo(10,4,0,10);
+   ctx.closePath();
+   ctx.fill();
+
+   // Bony wing spars & thumb claw
+   ctx.strokeStyle='#380b11';ctx.lineWidth=3.2;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(42,-78,118,-92);ctx.stroke();
+   ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(46,-46);ctx.lineTo(106,-18);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(46,-46);ctx.lineTo(68,8);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(32,-32);ctx.lineTo(24,18);ctx.stroke();
+
+   // Wing claw
+   ctx.fillStyle='#f5e6cc';
+   ctx.beginPath();ctx.moveTo(46,-46);ctx.lineTo(39,-56);ctx.lineTo(51,-49);ctx.fill();
+
+   ctx.restore();
+   ctx.restore();
+ }
+
+ // Realistic Volumetric Fire Breath from Dragon toward Iron Man
+ function drawDragonFire(ctx,x1,y1,x2,y2,time){
+   const dx=x2-x1,dy=y2-y1;
+   const len=Math.hypot(dx,dy);
+   const ang=Math.atan2(dy,dx);
+
+   ctx.save();
+   ctx.translate(x1,y1);
+   ctx.rotate(ang);
+
+   // Outer roaring flame cone
+   const outerGrad=ctx.createLinearGradient(0,0,len,0);
+   outerGrad.addColorStop(0,'rgba(255,240,150,.95)');
+   outerGrad.addColorStop(.25,'rgba(255,135,20,.85)');
+   outerGrad.addColorStop(.7,'rgba(220,38,15,.55)');
+   outerGrad.addColorStop(1,'rgba(120,10,5,0)');
+
+   ctx.fillStyle=outerGrad;
+   ctx.beginPath();
+   ctx.moveTo(0,-4);
+   const wave1=Math.sin(time*28)*10;
+   const wave2=Math.cos(time*24)*12;
+   ctx.bezierCurveTo(len*.35,-24+wave1,len*.7,-38-wave2,len,-28+wave1);
+   ctx.lineTo(len,28+wave2);
+   ctx.bezierCurveTo(len*.7,38-wave1,len*.35,24+wave2,0,4);
+   ctx.closePath();
+   ctx.fill();
+
+   // White-hot inner plasma core
+   const coreGrad=ctx.createLinearGradient(0,0,len*.75,0);
+   coreGrad.addColorStop(0,'#ffffff');
+   coreGrad.addColorStop(.45,'#fff275');
+   coreGrad.addColorStop(1,'rgba(255,140,0,0)');
+   ctx.fillStyle=coreGrad;
+   ctx.beginPath();
+   ctx.moveTo(0,-2);
+   ctx.quadraticCurveTo(len*.4,-12-wave1*.5,len*.78,0);
+   ctx.quadraticCurveTo(len*.4,12+wave1*.5,0,2);
+   ctx.closePath();
+   ctx.fill();
+
+   ctx.restore();
+ }
+
+ // Realistic-style shaded Iron Man dodging & firing at the Dragon
+ function ironMan(ctx,x,y,s,time,tilt){
+   ctx.save();
+   ctx.translate(x,y);
+   ctx.rotate(tilt);
+   ctx.scale(s,s);
+
+   // Subtle shadow over card
+   ctx.fillStyle='rgba(18,16,44,.2)';
+   ctx.beginPath();ctx.ellipse(0,40,16,4,0,0,Math.PI*2);ctx.fill();
+
+   // Boot thruster flames & smoke trail
+   const thrustLen=16+Math.sin(time*26)*7;
+   const flameGrad=ctx.createLinearGradient(0,28,0,28+thrustLen+14);
+   flameGrad.addColorStop(0,'#ffffff');
+   flameGrad.addColorStop(.3,'#8cf0ff');
+   flameGrad.addColorStop(.75,'#0088ff');
+   flameGrad.addColorStop(1,'rgba(0,136,255,0)');
+   ctx.fillStyle=flameGrad;
+   ctx.beginPath();
+   ctx.ellipse(-6,33+thrustLen*.4,4.5,thrustLen*.7,0.14,0,Math.PI*2);
+   ctx.ellipse(7,33+thrustLen*.4,4.5,thrustLen*.7,-0.1,0,Math.PI*2);
+   ctx.fill();
+
+   // Articulated Legs
+   const legSwing=Math.sin(time*5.2)*.18;
+   ctx.save();ctx.translate(-6,12);ctx.rotate(legSwing);
+   const lLeg=ctx.createLinearGradient(-5,0,5,18);
+   lLeg.addColorStop(0,'#c4161e');lLeg.addColorStop(.55,'#7a080e');lLeg.addColorStop(1,'#f2b738');
+   ctx.fillStyle=lLeg;ctx.beginPath();ctx.roundRect(-4.5,0,9,17,3);ctx.fill();
+   ctx.fillStyle='#f5c443';ctx.fillRect(-3.5,7,7,3);
+   ctx.fillStyle='#a61118';ctx.beginPath();ctx.roundRect(-5,15,11,6,2);ctx.fill();
+   ctx.restore();
+
+   ctx.save();ctx.translate(6,12);ctx.rotate(-legSwing*0.8);
+   const rLeg=ctx.createLinearGradient(-5,0,5,18);
+   rLeg.addColorStop(0,'#d41922');rLeg.addColorStop(.55,'#870b11');rLeg.addColorStop(1,'#f5be41');
+   ctx.fillStyle=rLeg;ctx.beginPath();ctx.roundRect(-4.5,0,9,17,3);ctx.fill();
+   ctx.fillStyle='#f5c443';ctx.fillRect(-3.5,7,7,3);
+   ctx.fillStyle='#a61118';ctx.beginPath();ctx.roundRect(-5,15,11,6,2);ctx.fill();
+   ctx.restore();
+
+   // Metallic Crimson & Gold Torso
+   const torsoGrad=ctx.createLinearGradient(-13,-10,13,14);
+   torsoGrad.addColorStop(0,'#e3222b');
+   torsoGrad.addColorStop(.5,'#9e0e15');
+   torsoGrad.addColorStop(1,'#540509');
+   ctx.fillStyle=torsoGrad;
+   ctx.beginPath();
+   ctx.moveTo(-12,-10);ctx.lineTo(12,-10);ctx.lineTo(9,13);ctx.lineTo(-9,13);
+   ctx.closePath();ctx.fill();
+
+   // Gold armor trim
+   ctx.fillStyle='#f0b429';
+   ctx.fillRect(-7,4,14,2.2);ctx.fillRect(-6,7.5,12,2);ctx.fillRect(-5,10.8,10,1.8);
+   ctx.strokeStyle='#ffd15c';ctx.lineWidth=1.4;
+   ctx.beginPath();ctx.moveTo(-10,-8);ctx.lineTo(-2,-2);ctx.lineTo(2,-2);ctx.lineTo(10,-8);ctx.stroke();
+
+   // Glowing Arc Reactor
+   const reactorGlow=ctx.createRadialGradient(0,-1,0.5,0,-1,9);
+   reactorGlow.addColorStop(0,'#ffffff');
+   reactorGlow.addColorStop(.35,'#9ef3ff');
+   reactorGlow.addColorStop(.75,'rgba(36,204,255,.5)');
+   reactorGlow.addColorStop(1,'rgba(36,204,255,0)');
+   ctx.fillStyle=reactorGlow;
+   ctx.beginPath();ctx.arc(0,-1,9,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#e6fcff';ctx.beginPath();ctx.arc(0,-1,2.8,0,Math.PI*2);ctx.fill();
+
+   // Left stabilizer arm (palm thruster glowing)
+   ctx.save();ctx.translate(-11,-7);ctx.rotate(0.45+Math.sin(time*4)*.1);
+   ctx.fillStyle='#f0b429';ctx.beginPath();ctx.ellipse(-2,0,5.5,4,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#b51219';ctx.beginPath();ctx.roundRect(-4,1,8,13,3);ctx.fill();
+   const stabGlow=ctx.createRadialGradient(0,15,0.5,0,15,5.5);
+   stabGlow.addColorStop(0,'#ffffff');stabGlow.addColorStop(.5,'#7ce8ff');stabGlow.addColorStop(1,'rgba(0,180,255,0)');
+   ctx.fillStyle=stabGlow;ctx.beginPath();ctx.arc(0,15,5.5,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+
+   // Right combat arm aiming straight at the dragon
+   ctx.save();ctx.translate(11,-7);ctx.rotate(-1.35+Math.sin(time*6)*.06);
+   ctx.fillStyle='#f5be41';ctx.beginPath();ctx.ellipse(2,0,6,4.3,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#c91820';ctx.beginPath();ctx.roundRect(-3.5,1,8,14,3);ctx.fill();
+   ctx.fillStyle='#f0b429';ctx.fillRect(-3.5,10,8,3.5);
+   const palmGlow=ctx.createRadialGradient(0.5,16.5,0.5,0.5,16.5,8);
+   palmGlow.addColorStop(0,'#ffffff');palmGlow.addColorStop(.45,'#7ce8ff');palmGlow.addColorStop(1,'rgba(0,180,255,0)');
+   ctx.fillStyle=palmGlow;ctx.beginPath();ctx.arc(0.5,16.5,8,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+
+   // Mark LXXXV Helmet
+   ctx.save();ctx.translate(0,-17);ctx.rotate(-0.1);
+   const helmGrad=ctx.createLinearGradient(-8,-9,8,8);
+   helmGrad.addColorStop(0,'#e62730');helmGrad.addColorStop(.65,'#990d14');helmGrad.addColorStop(1,'#5e060b');
+   ctx.fillStyle=helmGrad;
+   ctx.beginPath();
+   ctx.moveTo(-7.5,-2);ctx.quadraticCurveTo(-7,-9,0,-9);ctx.quadraticCurveTo(7,-9,7.5,-2);
+   ctx.lineTo(6.5,6.5);ctx.lineTo(0,8.5);ctx.lineTo(-6.5,6.5);
+   ctx.closePath();ctx.fill();
+
+   const faceGrad=ctx.createLinearGradient(-5,-5,5,7);
+   faceGrad.addColorStop(0,'#ffd666');faceGrad.addColorStop(.6,'#e5a323');faceGrad.addColorStop(1,'#b57810');
+   ctx.fillStyle=faceGrad;
+   ctx.beginPath();
+   ctx.moveTo(-4.8,-3);ctx.lineTo(4.8,-3);ctx.lineTo(4.3,5.8);ctx.lineTo(0,7.6);ctx.lineTo(-4.3,5.8);
+   ctx.closePath();ctx.fill();
+
+   ctx.fillStyle='#ffffff';
+   ctx.shadowColor='#5ce6ff';ctx.shadowBlur=7;
+   ctx.beginPath();
+   ctx.moveTo(-3.6,-0.5);ctx.lineTo(-0.8,0.4);ctx.lineTo(-3.4,1.3);ctx.closePath();
+   ctx.moveTo(3.6,-0.5);ctx.lineTo(0.8,0.4);ctx.lineTo(3.4,1.3);ctx.closePath();
+   ctx.fill();
+   ctx.shadowBlur=0;
+   ctx.restore();
+
+   ctx.restore();
+ }
+
+ // Repulsor beam & explosion sparks on impact
+ function drawRepulsorBeam(ctx,x1,y1,x2,y2,time){
+   const pulse=.7+.3*Math.sin(time*22);
+   ctx.save();
+   ctx.strokeStyle=`rgba(95,230,255,${.42*pulse})`;
+   ctx.lineWidth=9;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+
+   ctx.strokeStyle=`rgba(190,250,255,${.85*pulse})`;
+   ctx.lineWidth=3.8;
+   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+
+   ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+
+   // Impact shockwave ring & flare
+   const burstR=9+Math.sin(time*26)*3.5;
+   const hitGlow=ctx.createRadialGradient(x2,y2,0,x2,y2,burstR+9);
+   hitGlow.addColorStop(0,'#ffffff');
+   hitGlow.addColorStop(.4,'#7ce8ff');
+   hitGlow.addColorStop(.75,'rgba(255,180,60,.45)');
+   hitGlow.addColorStop(1,'rgba(0,180,255,0)');
+   ctx.fillStyle=hitGlow;
+   ctx.beginPath();ctx.arc(x2,y2,burstR+9,0,Math.PI*2);ctx.fill();
+
+   // Spawn flying hit sparks
+   if(Math.random()<.65){
+     sparks.push({
+       x:x2,y:y2,
+       vx:rand(-3.5,2.5),vy:rand(-3.5,3.5),
+       life:1,color:Math.random()<.5?'#9ef3ff':'#ffd166'
+     });
+   }
+   ctx.restore();
+ }
+
+ function fighter(ctx,x,y,s,phase,armor,skin,sword){
+   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+   rect(ctx,-19,47,43,7,'rgba(25,28,65,.24)');
+   rect(ctx,-12,22,12,25,'#33345d');rect(ctx,4,22,12,25,'#45466f');rect(ctx,-15,44,17,7,'#282943');rect(ctx,3,44,19,7,'#282943');
+   rect(ctx,-15,-5,34,31,armor);rect(ctx,-22,0,10,22,armor);rect(ctx,18,-2,10,20,armor);
+   rect(ctx,-13,-29,29,26,skin);rect(ctx,-15,-33,32,8,'#4c3d35');rect(ctx,-13,-26,28,5,'#4c3d35');
+   rect(ctx,-6,-19,4,4,'#25233d');rect(ctx,7,-19,4,4,'#25233d');
+   rect(ctx,-30,3,12,24,'#9c83d8');rect(ctx,-27,7,6,16,'#d8c7ff');
+   ctx.save();ctx.translate(22,2);ctx.rotate(Math.sin(phase)*.95-.2);
+   rect(ctx,0,-3,7,35,'#795c42');rect(ctx,3,-28,5,28,sword);rect(ctx,1,-39,9,13,'#f5f0ff');rect(ctx,3,-36,5,7,'#fff');
+   ctx.restore();ctx.restore();
+ }
+
+ // Running crowd member at the bottom
+ function drawRunner(ctx,r,time){
+   const dir=r.speed>=0?1:-1;
+   const stride=Math.sin(time*11+r.phase);
+   const bob=Math.abs(Math.cos(time*11+r.phase))*2.6;
+   const baseY=H*(.855+r.lane*.035)-bob;
+
+   ctx.save();
+   ctx.translate(r.x,baseY);
+   ctx.scale(r.scale*dir,r.scale);
+
+   ctx.fillStyle='rgba(20,18,48,.28)';
+   ctx.beginPath();ctx.ellipse(0,22+bob,10,3,0,0,Math.PI*2);ctx.fill();
+
+   ctx.strokeStyle=r.skin;ctx.lineWidth=3;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(-stride*7,5);ctx.stroke();
+
+   ctx.strokeStyle=r.pants;ctx.lineWidth=3.6;
+   ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(-stride*8,20);ctx.stroke();
+
+   ctx.fillStyle=r.shirt;
+   ctx.beginPath();ctx.roundRect(-5,-6,10,15,3);ctx.fill();
+
+   ctx.strokeStyle=r.pants;ctx.lineWidth=3.6;
+   ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(stride*8,20);ctx.stroke();
+
+   ctx.fillStyle=r.skin;
+   ctx.beginPath();ctx.arc(0.5,-12,5.2,0,Math.PI*2);ctx.fill();
+
+   ctx.strokeStyle=r.skin;ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(stride*8,4);ctx.stroke();
+
+   ctx.restore();
+ }
+
+ function frame(){
+   t+=.018;
+   bgCtx.clearRect(0,0,W,H);
+   fgCtx.clearRect(0,0,W,H);
+
+   // === BACKGROUND LAYER (behind card) ===
+   const sky=bgCtx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#5669ad');sky.addColorStop(.55,'#a18bd0');sky.addColorStop(1,'#f0a4a0');bgCtx.fillStyle=sky;bgCtx.fillRect(0,0,W,H);
+
+   rect(bgCtx,W*.76,H*.12,44,44,'rgba(255,239,194,.68)');rect(bgCtx,W*.76+10,H*.12-8,28,8,'rgba(255,239,194,.68)');
+   for(let i=0;i<32;i++){let x=(i*137+29)%W,y=(i*71+17)%(H*.55);rect(bgCtx,x,y,2,2,'rgba(255,255,255,.65)')}
+   cloud(bgCtx,(W*.08+t*12)%(W+130)-70,H*.16,.8);cloud(bgCtx,(W*.58-t*8+W+100)%(W+150)-70,H*.29,.62);
+
+   poly(bgCtx,[[W*.02,H*.69],[W*.12,H*.63],[W*.22,H*.68],[W*.19,H*.73],[W*.1,H*.76]],'#55558d');
+   poly(bgCtx,[[W*.74,H*.65],[W*.84,H*.6],[W*.99,H*.66],[W*.94,H*.72],[W*.8,H*.73]],'#57548b');
+
+   poly(bgCtx,[[0,H*.76],[W*.12,H*.57],[W*.24,H*.76],[W*.39,H*.61],[W*.53,H*.78],[W*.7,H*.58],[W*.86,H*.76],[W,H*.62],[W,H],[0,H]],'#62558c');
+
+   rect(bgCtx,0,H*.82,W,H*.18,'#66528a');rect(bgCtx,0,H*.82,W,9,'#b18ac0');rect(bgCtx,0,H*.84,W,5,'#8270aa');
+   for(let x=0;x<W;x+=42){rect(bgCtx,x,H*.88,20,4,'rgba(45,42,89,.25)');rect(bgCtx,x+20,H*.94,18,4,'rgba(255,202,190,.15)')}
+
+   const fy=H*.79;
+   fighter(bgCtx,W*.13,fy,Math.min(1,Math.max(.65,W/700)),t*2,'#4d78a8','#e6b38b','#f5e9a5');
+   fighter(bgCtx,W*.86,fy,Math.min(1,Math.max(.65,W/700)),-t*2,'#a65d76','#c98e75','#c9f4ff');
+
+   for(let i=0;i<7;i++){const a=t*2+i*Math.PI*2/7;const x=W*.5+Math.cos(a)* (12+(i%3)*5),y=H*.78+Math.sin(a)*(10+(i%2)*8);rect(bgCtx,x,y,3,3,'#fff0a6')}
+
+   runners.forEach(r=>{
+     r.x+=r.speed;
+     if(r.speed>0&&r.x>W+40)r.x=-40;
+     if(r.speed<0&&r.x<-40)r.x=W+40;
+     drawRunner(bgCtx,r,t);
+   });
+
+   embers.forEach(p=>{p.y-=p.v;if(p.y<0){p.y=H;p.x=rand(0,W)}p.x+=Math.sin(t+p.a)*.28;bgCtx.globalAlpha=.25+.4*Math.sin(t*2+p.a)**2;rect(bgCtx,p.x,p.y,p.s,p.s,'#fff0bc')});bgCtx.globalAlpha=1;
+
+   // === FOREGROUND COMBAT LAYER (in front of content card) ===
+   const battleCycle=Math.sin(t*1.6);
+   const isBreathingFire=battleCycle>0.25;
+   const isFiringRepulsor=battleCycle<0.35;
+   const lunge=Math.max(0,Math.sin(t*3.2));
+
+   const ds=Math.min(1.15,Math.max(.65,W/780));
+   const dx=W*.64-lunge*W*.045+Math.sin(t*1.1)*W*.025;
+   const dy=H*.34+Math.cos(t*1.9)*18;
+
+   const imScale=Math.min(1.38,Math.max(.88,W/750));
+   const imX=W*.35-lunge*W*.035+Math.cos(t*1.7)*W*.035;
+   const imY=H*.44+Math.sin(t*2.4)*22;
+   const imTilt=0.18+Math.sin(t*2.4)*0.12-(isBreathingFire?0.16:0);
+
+   // Dragon Fire Breath attack
+   if(isBreathingFire){
+     const mouthX=dx-102*ds;
+     const mouthY=dy-20*ds;
+     drawDragonFire(fgCtx,mouthX,mouthY,imX+10*imScale,imY-8*imScale,t);
+     if(Math.random()<.5){
+       sparks.push({x:imX+12*imScale,y:imY+rand(-15,15),vx:rand(-4,-1),vy:rand(-3,3),life:1,color:'#ff9f1c'});
+     }
+   }
+
+   // Iron Man Repulsor counter-attack
+   if(isFiringRepulsor){
+     const palmX=imX+24*imScale;
+     const palmY=imY-12*imScale;
+     drawRepulsorBeam(fgCtx,palmX,palmY,dx-35*ds,dy-6*ds,t);
+   }
+
+   realisticDragon(fgCtx,dx,dy,ds,t,isBreathingFire,lunge);
+   ironMan(fgCtx,imX,imY,imScale,t,imTilt);
+
+   // Render flying combat sparks & embers
+   for(let i=sparks.length-1;i>=0;i--){
+     const sp=sparks[i];
+     sp.x+=sp.vx;sp.y+=sp.vy;sp.life-=0.04;
+     if(sp.life<=0){sparks.splice(i,1);continue;}
+     fgCtx.globalAlpha=sp.life;
+     fgCtx.fillStyle=sp.color;
+     fgCtx.beginPath();fgCtx.arc(sp.x,sp.y,2.2*sp.life,0,Math.PI*2);fgCtx.fill();
+   }
+   fgCtx.globalAlpha=1;
+
+   requestAnimationFrame(frame);
+ }
+ addEventListener('resize',resize);resize();frame();
+})();
+</script>
+</body>
+</html>
